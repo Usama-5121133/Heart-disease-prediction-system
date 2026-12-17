@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heart Disease Prediction</title>
+<style>
+ *{box-sizing:border-box} body{font-family:Segoe UI,Arial,sans-serif;background:#f4f6fb;margin:0;color:#222}
+ header{background:#b71c1c;color:#fff;padding:16px 28px;display:flex;align-items:center;gap:20px}
+ header h1{font-size:20px;margin:0;margin-right:auto}
+ header button{background:transparent;border:0;color:#fff;font-size:15px;font-weight:600;cursor:pointer;padding:6px 10px;border-bottom:3px solid transparent}
+ header button.on{border-bottom-color:#fff}
+ .wrap{max-width:1100px;margin:26px auto;padding:0 16px}
+ .card{background:#fff;border-radius:12px;padding:22px;box-shadow:0 2px 10px #0001;margin-bottom:20px}
+ #form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+ label{font-size:13px;font-weight:600;display:block;margin-bottom:4px}
+ input,select{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px}
+ small{color:#777} .go{grid-column:1/-1;padding:13px;border:0;border-radius:8px;background:#b71c1c;color:#fff;font-size:16px;cursor:pointer}
+ .res{text-align:center;display:none} .big{font-size:52px;font-weight:700}
+ .Low .big{color:#2e7d32}.Moderate .big{color:#ef6c00}.High .big{color:#c62828}
+ .bar{height:14px;background:#eee;border-radius:8px;overflow:hidden;margin:12px 0}
+ .bar div{height:100%;background:linear-gradient(90deg,#43a047,#fdd835,#e53935);transition:width .6s}
+ table{border-collapse:collapse;width:100%} th,td{padding:8px;border-bottom:1px solid #eee;text-align:center}
+ tr.best{background:#e8f5e9;font-weight:600}
+ .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:20px}
+ img{width:100%;border-radius:8px} .err{color:#b71c1c;margin-top:10px}
+ #dash{display:none}
+</style></head><body>
+<header><h1>Heart Disease Prediction</h1>
+ <button id="t1" class="on" onclick="tab(1)">Predict</button>
+ <button id="t2" onclick="tab(2)">Dashboard</button></header>
+<div class="wrap">
+ <div id="pred">
+  <div class="card res" id="res">
+    <div>Predicted risk of heart disease</div>
+    <div class="big" id="pct"></div>
+    <div class="bar"><div id="fill" style="width:0"></div></div>
+    <strong id="lvl"></strong><br>
+    <small>Machine-learning estimate for learning purposes, not a medical diagnosis.</small>
+  </div>
+  <div class="card"><form id="form"></form><div class="err" id="err"></div></div>
+ </div>
+ <div id="dash">
+  <div class="card"><h3 id="mt"></h3><table id="mtab"></table></div>
+  <div class="grid" id="plots"></div>
+ </div>
+</div>
+<script>
+let feats=[];
+function tab(n){
+  document.getElementById('pred').style.display=n==1?'block':'none';
+  document.getElementById('dash').style.display=n==2?'block':'none';
+  t1.className=n==1?'on':''; t2.className=n==2?'on':'';
+  if(n==2) loadDash();
+}
+async function init(){
+  feats=await (await fetch('/api/features')).json();
+  const f=document.getElementById('form');
+  feats.forEach(x=>{
+    const d=document.createElement('div');
+    let h=`<label>${x.name}</label>`;
+    if(x.type==='number'){
+      h+=`<input type="number" step="any" name="${x.name}" min="${x.min}" max="${x.max}" value="${x.default}" required><small>range ${x.min} to ${x.max}</small>`;
+    }else{
+      h+=`<select name="${x.name}">`+x.choices.map(c=>`<option>${c}</option>`).join('')+`</select>`;
+    }
+    d.innerHTML=h; f.appendChild(d);
+  });
+  const b=document.createElement('button'); b.className='go'; b.textContent='Predict'; f.appendChild(b);
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const body={}; new FormData(f).forEach((v,k)=>body[k]=v);
+    const r=await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(j.error){err.textContent=j.error;return;}
+    err.textContent='';
+    const p=(j.probability*100).toFixed(1);
+    pct.textContent=p+'%'; lvl.textContent=j.risk+' risk'; fill.style.width=p+'%';
+    res.className='card res '+j.risk; res.style.display='block';
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+}
+async function loadDash(){
+  const m=await (await fetch('/api/metrics')).json();
+  mt.textContent=`Model comparison - best: ${m.best_model} (${m.n_rows} rows)`;
+  let h='<tr><th>Model</th><th>CV AUC</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th></tr>';
+  for(const [n,v] of Object.entries(m.metrics))
+    h+=`<tr class="${n===m.best_model?'best':''}"><td>${n}</td><td>${v.cv_auc}</td><td>${v.accuracy}</td><td>${v.precision}</td><td>${v.recall}</td><td>${v.f1}</td><td>${v.roc_auc}</td></tr>`;
+  mtab.innerHTML=h;
+  plots.innerHTML=m.plots.map(p=>`<div class="card"><h4>${p.title}</h4><img src="/plots/${p.file}"></div>`).join('');
+}
+init();
+</script></body></html>

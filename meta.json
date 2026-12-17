@@ -1,0 +1,184 @@
+{
+  "target": "Heart Disease",
+  "best_model": "Logistic Regression",
+  "metrics": {
+    "Logistic Regression": {
+      "cv_auc": 0.8802,
+      "accuracy": 0.805,
+      "precision": 0.6735,
+      "recall": 0.5893,
+      "f1": 0.6286,
+      "roc_auc": 0.8509
+    },
+    "Random Forest": {
+      "cv_auc": 0.8491,
+      "accuracy": 0.77,
+      "precision": 0.6389,
+      "recall": 0.4107,
+      "f1": 0.5,
+      "roc_auc": 0.842
+    },
+    "Gradient Boosting": {
+      "cv_auc": 0.8542,
+      "accuracy": 0.775,
+      "precision": 0.6222,
+      "recall": 0.5,
+      "f1": 0.5545,
+      "roc_auc": 0.8318
+    }
+  },
+  "features": [
+    {
+      "name": "Age",
+      "type": "number",
+      "min": 30.0,
+      "max": 79.0,
+      "default": 55.0
+    },
+    {
+      "name": "Gender",
+      "type": "category",
+      "choices": [
+        "Female",
+        "Male"
+      ]
+    },
+    {
+      "name": "Blood Pressure",
+      "type": "number",
+      "min": 65.0,
+      "max": 160.0,
+      "default": 112.0
+    },
+    {
+      "name": "Cholesterol Level",
+      "type": "number",
+      "min": 74.0,
+      "max": 346.0,
+      "default": 220.0
+    },
+    {
+      "name": "Exercise Habits",
+      "type": "category",
+      "choices": [
+        "High",
+        "Low",
+        "Medium"
+      ]
+    },
+    {
+      "name": "Smoking",
+      "type": "category",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    {
+      "name": "Family Heart Disease",
+      "type": "category",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    {
+      "name": "Diabetes",
+      "type": "category",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    {
+      "name": "BMI",
+      "type": "number",
+      "min": 16.0,
+      "max": 41.1,
+      "default": 26.8
+    },
+    {
+      "name": "High Blood Pressure",
+      "type": "category",
+      "choices": [
+        "No",
+        "Yes"
+      ]
+    },
+    {
+      "name": "Alcohol Consumption",
+      "type": "category",
+      "choices": [
+        "High",
+        "Low",
+        "Medium",
+        "None"
+      ]
+    },
+    {
+      "name": "Stress Level",
+      "type": "category",
+      "choices": [
+        "High",
+        "Low",
+        "Medium"
+      ]
+    },
+    {
+      "name": "Sleep Hours",
+      "type": "number",
+      "min": 3.0,
+      "max": 10.0,
+      "default": 6.7
+    },
+    {
+      "name": "Triglyceride Level",
+      "type": "number",
+      "min": 16.0,
+      "max": 285.0,
+      "default": 153.5
+    },
+    {
+      "name": "Fasting Blood Sugar",
+      "type": "number",
+      "min": 35.0,
+      "max": 158.0,
+      "default": 99.0
+    }
+  ],
+  "plots": [
+    {
+      "file": "01_target_distribution.png",
+      "title": "Target distribution"
+    },
+    {
+      "file": "02_numeric_distributions.png",
+      "title": "Numeric features by outcome"
+    },
+    {
+      "file": "03_correlation_heatmap.png",
+      "title": "Correlation heatmap"
+    },
+    {
+      "file": "04_categorical_features.png",
+      "title": "Categorical features by outcome"
+    },
+    {
+      "file": "05_model_comparison.png",
+      "title": "Model comparison"
+    },
+    {
+      "file": "06_roc_curves.png",
+      "title": "ROC curves"
+    },
+    {
+      "file": "07_confusion_matrix.png",
+      "title": "Confusion matrix (best model)"
+    },
+    {
+      "file": "08_feature_importance.png",
+      "title": "Feature importance"
+    }
+  ],
+  "n_rows": 1000
+}
